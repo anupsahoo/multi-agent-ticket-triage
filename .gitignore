@@ -31,3 +31,6 @@ handoff/*.json
 AGENTS.md
 CLAUDE.md
 GEMINI.md
+
+# system-under-test exports
+eval-out/

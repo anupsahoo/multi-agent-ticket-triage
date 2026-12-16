@@ -1,0 +1,49 @@
+# This agent is run as a system under test, and gated by The Trust Layer checks.
+# With the deterministic stubs this is a steady green baseline. Set LLM_MODEL and the
+# provider's key as repository secrets to measure a live model instead.
+name: System under test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 3 * * 1"   # every Monday, so the weekly edition has fresh numbers
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: Run the agent 20 times over the labelled set and export the results
+        env:
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+        run: python sut.py --runs 20 --out eval-out
+      - name: Save the numbers for the record
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-out
+          path: eval-out/
+      - name: Release gate — the agent must pass three runs in a row on 70% of tasks
+        uses: anupsahoo/trust-layer@v0.2.0
+        with:
+          check: passk
+          file: eval-out/runs.csv
+          k: 3
+          bar: "0.70"
+      - name: The judge and the effects, reported, not gated
+        uses: anupsahoo/trust-layer@v0.2.0
+        with:
+          check: judge
+          file: eval-out/labels.csv
+          gate: "false"

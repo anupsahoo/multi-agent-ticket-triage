@@ -337,6 +337,16 @@ curl -s -X POST localhost:8765/api/tickets -H 'content-type: application/json' -
 
 The store seeds 80 tickets on first start by running templated messages through the real graph with a fixed random seed, so every environment starts with the same history and every seeded ticket has a genuine trail.
 
+## System under test
+
+This agent is run as a system under test and gated by [The Trust Layer](https://github.com/anupsahoo/trust-layer) checks, so every change is measured, not assumed.
+
+```bash
+python sut.py --runs 20        # runs the labelled set 20 times, writes eval-out/
+```
+
+It writes three files in Trust Layer format: `runs.csv` (for pass^k), `effects.csv` (said it against did it) and `labels.csv` (the expected outcome against the agent's). The [System under test workflow](.github/workflows/sut.yml) runs this on every push and every Monday, then the Trust Layer action blocks the build if the agent does not pass three runs in a row on 70% of tasks. With the deterministic stubs this is a steady green baseline; set `LLM_MODEL` and the provider key as repository secrets to measure a live model instead.
+
 ## Evaluation
 
 ### The run log
