@@ -1,5 +1,7 @@
 # Multi-agent ticket triage
 
+> **The Trust Layer editions have their own home now: [anupsahoo/trust-layer](https://github.com/anupsahoo/trust-layer).** That repo has the edition scripts and a `check.py` that runs the same checks on your own agent's logs. The `editions/` folder here stays so older links keep working.
+
 A support message arrives. A router classifies it, one of three specialist agents looks up the facts through a tool call, two checks decide whether the answer can be sent, and anything that fails a check is handed to a person with the complete history attached. The graph is LangGraph; every routing decision is a conditional edge, not a prompt. Around the graph sit a connector layer (agents ask for a capability, configuration decides which system serves it), a decision layer with calibrated probabilities behind a protocol, a JSON API, a durable ticket store, and an L2/L3 support-desk console. The whole thing runs with no API keys on deterministic stubs, which is also what the tests use.
 
 | | |
